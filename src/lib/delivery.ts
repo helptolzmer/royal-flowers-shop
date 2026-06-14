@@ -1,5 +1,6 @@
 import type { CartItem } from "@/context/CartContext";
-import type { DeliveryMethod } from "@/types/database";
+import type { DeliveryAddress, DeliveryMethod } from "@/types/database";
+import { SHOP_ADDRESS } from "@/lib/constants";
 
 export const DELIVERY_PRICES: Record<DeliveryMethod, number> = {
   inpost: Number(process.env.NEXT_PUBLIC_DELIVERY_INPOST_PRICE ?? "14.99"),
@@ -26,4 +27,20 @@ export function getAvailableDeliveryMethods(items: CartItem[]): DeliveryMethod[]
     return ["dpd", "dhl", "personal"];
   }
   return ["inpost", "personal"];
+}
+
+export function formatDeliveryAddress(
+  method: DeliveryMethod,
+  address: DeliveryAddress | null
+): string {
+  switch (method) {
+    case "inpost":
+      return `Paczkomat: ${address?.paczkomat_id ?? "-"}`;
+    case "dpd":
+    case "dhl":
+      return `${address?.street ?? ""}, ${address?.zip ?? ""} ${address?.city ?? ""}`;
+    case "personal":
+    default:
+      return `Odbiór osobisty: ${SHOP_ADDRESS}`;
+  }
 }
