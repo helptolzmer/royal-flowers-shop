@@ -26,16 +26,16 @@ export interface DeliveryAddress {
   paczkomat_id?: string;
 }
 
-export interface CategoryRow {
+export type CategoryRow = {
   id: string;
   name: string;
   slug: string;
   size_class: SizeClass;
-}
+};
 export type CategoryInsert = Omit<CategoryRow, "id"> & { id?: string };
 export type CategoryUpdate = Partial<CategoryInsert>;
 
-export interface ProductRow {
+export type ProductRow = {
   id: string;
   name: string;
   slug: string;
@@ -47,14 +47,14 @@ export interface ProductRow {
   stock: number;
   is_active: boolean;
   created_at: string;
-}
+};
 export type ProductInsert = Omit<ProductRow, "id" | "created_at"> & {
   id?: string;
   created_at?: string;
 };
 export type ProductUpdate = Partial<ProductInsert>;
 
-export interface OrderRow {
+export type OrderRow = {
   id: string;
   order_number: string;
   customer_name: string;
@@ -71,7 +71,7 @@ export interface OrderRow {
   payment_status: PaymentStatus;
   tracking_number: string | null;
   created_at: string;
-}
+};
 export type OrderInsert = Omit<
   OrderRow,
   "id" | "order_number" | "created_at" | "status" | "payment_status" | "tracking_number"
@@ -92,18 +92,31 @@ export interface Database {
         Row: CategoryRow;
         Insert: CategoryInsert;
         Update: CategoryUpdate;
+        Relationships: [];
       };
       products: {
         Row: ProductRow;
         Insert: ProductInsert;
         Update: ProductUpdate;
+        Relationships: [
+          {
+            foreignKeyName: "products_category_id_fkey";
+            columns: ["category_id"];
+            isOneToOne: false;
+            referencedRelation: "categories";
+            referencedColumns: ["id"];
+          },
+        ];
       };
       orders: {
         Row: OrderRow;
         Insert: OrderInsert;
         Update: OrderUpdate;
+        Relationships: [];
       };
     };
+    Views: Record<string, never>;
+    Functions: Record<string, never>;
   };
 }
 
